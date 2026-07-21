@@ -174,18 +174,20 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     finishRound: () => {
-      const { mode, score } = get();
+      const { mode, score, best } = get();
       if (mode === "gameover") return;
+
+      const nextBest = Math.max(best, score);
 
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem(BEST_SCORE_KEY, String(score));
+          localStorage.setItem(BEST_SCORE_KEY, String(nextBest));
         } catch {}
       }
 
       set((state) => ({
         mode: "gameover",
-        best: score,
+        best: nextBest,
         paused: false,
         bird: {
           ...state.bird,
